@@ -180,67 +180,19 @@ const RESPONSE_SCHEMA = {
               theme: { type: Type.STRING },
               morning: {
                 type: Type.OBJECT,
-                properties: {
-                  timeSlot: { type: Type.STRING },
-                  activityName: { type: Type.STRING },
-                  description: { type: Type.STRING },
-                  location: { type: Type.STRING },
-                  travelTime: { type: Type.STRING },
-                  walkingDistance: { type: Type.STRING },
-                  photographySpot: { type: Type.STRING },
-                  costEstimate: { type: Type.STRING },
-                  openingHours: { type: Type.STRING },
-                  bookingRecommendation: { type: Type.STRING },
-                  energyLevel: { type: Type.STRING },
-                },
+                description: "Morning activity details (timeSlot, activityName, description, location, travelTime, walkingDistance, photographySpot, costEstimate, openingHours, bookingRecommendation, energyLevel).",
               },
               afternoon: {
                 type: Type.OBJECT,
-                properties: {
-                  timeSlot: { type: Type.STRING },
-                  activityName: { type: Type.STRING },
-                  description: { type: Type.STRING },
-                  location: { type: Type.STRING },
-                  travelTime: { type: Type.STRING },
-                  walkingDistance: { type: Type.STRING },
-                  photographySpot: { type: Type.STRING },
-                  costEstimate: { type: Type.STRING },
-                  openingHours: { type: Type.STRING },
-                  bookingRecommendation: { type: Type.STRING },
-                  energyLevel: { type: Type.STRING },
-                },
+                description: "Afternoon activity details (timeSlot, activityName, description, location, travelTime, walkingDistance, photographySpot, costEstimate, openingHours, bookingRecommendation, energyLevel).",
               },
               evening: {
                 type: Type.OBJECT,
-                properties: {
-                  timeSlot: { type: Type.STRING },
-                  activityName: { type: Type.STRING },
-                  description: { type: Type.STRING },
-                  location: { type: Type.STRING },
-                  travelTime: { type: Type.STRING },
-                  walkingDistance: { type: Type.STRING },
-                  photographySpot: { type: Type.STRING },
-                  costEstimate: { type: Type.STRING },
-                  openingHours: { type: Type.STRING },
-                  bookingRecommendation: { type: Type.STRING },
-                  energyLevel: { type: Type.STRING },
-                },
+                description: "Evening activity details (timeSlot, activityName, description, location, travelTime, walkingDistance, photographySpot, costEstimate, openingHours, bookingRecommendation, energyLevel).",
               },
               night: {
                 type: Type.OBJECT,
-                properties: {
-                  timeSlot: { type: Type.STRING },
-                  activityName: { type: Type.STRING },
-                  description: { type: Type.STRING },
-                  location: { type: Type.STRING },
-                  travelTime: { type: Type.STRING },
-                  walkingDistance: { type: Type.STRING },
-                  photographySpot: { type: Type.STRING },
-                  costEstimate: { type: Type.STRING },
-                  openingHours: { type: Type.STRING },
-                  bookingRecommendation: { type: Type.STRING },
-                  energyLevel: { type: Type.STRING },
-                },
+                description: "Night activity details (timeSlot, activityName, description, location, travelTime, walkingDistance, photographySpot, costEstimate, openingHours, bookingRecommendation, energyLevel).",
               },
               meals: {
                 type: Type.OBJECT,
@@ -291,38 +243,16 @@ const RESPONSE_SCHEMA = {
     },
     accommodations: {
       type: Type.ARRAY,
-      description: "Recommended accommodation choices.",
+      description: "Recommended accommodation choices, each an object with name, type, neighborhood, priceRange, rating, walkability, safetyRating, publicTransportAccess, whyFits, and amenities.",
       items: {
         type: Type.OBJECT,
-        properties: {
-          name: { type: Type.STRING },
-          type: { type: Type.STRING },
-          neighborhood: { type: Type.STRING },
-          priceRange: { type: Type.STRING },
-          rating: { type: Type.STRING },
-          walkability: { type: Type.STRING },
-          safetyRating: { type: Type.STRING },
-          publicTransportAccess: { type: Type.STRING },
-          whyFits: { type: Type.STRING },
-          amenities: { type: Type.ARRAY, items: { type: Type.STRING } },
-        },
       },
     },
     food: {
       type: Type.ARRAY,
-      description: "Recommended dining and street food options.",
+      description: "Recommended dining and street food options, each an object with name, type (Breakfast, Lunch, Dinner, Street Food, Dessert, Coffee Shop, Fine Dining), cuisine, specialty, priceRange, location, reservationNeeded, and veganVegetarianOptions.",
       items: {
         type: Type.OBJECT,
-        properties: {
-          name: { type: Type.STRING },
-          type: { type: Type.STRING }, // Breakfast, Lunch, Dinner, Street Food, Dessert, Coffee Shop, Fine Dining
-          cuisine: { type: Type.STRING },
-          specialty: { type: Type.STRING },
-          priceRange: { type: Type.STRING },
-          location: { type: Type.STRING },
-          reservationNeeded: { type: Type.BOOLEAN },
-          veganVegetarianOptions: { type: Type.BOOLEAN },
-        },
       },
     },
     transportationPlanner: {
@@ -349,14 +279,9 @@ const RESPONSE_SCHEMA = {
     },
     packingList: {
       type: Type.ARRAY,
-      description: "Generates appropriate items to pack.",
+      description: "Generates appropriate items to pack, each an object with name, category (Clothing, Toiletries, Electronics, Documents, Medication, Emergency, Other), and packed.",
       items: {
         type: Type.OBJECT,
-        properties: {
-          name: { type: Type.STRING },
-          category: { type: Type.STRING }, // Clothing, Toiletries, Electronics, Documents, Medication, Emergency, Other
-          packed: { type: Type.BOOLEAN },
-        },
       },
     },
     localInsights: {
@@ -604,6 +529,11 @@ function generateLocalSimulation(message: string, currentProfile: any): any {
   };
 }
 
+// Health check endpoint for monitoring
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
+
 // Serve static frontend files
 app.use(express.static("dist"));
 
@@ -612,7 +542,20 @@ app.get("*", (req, res) => {
   res.sendFile(path.join(__dirname, "dist", "index.html"));
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running on http://0.0.0.0:${PORT}`);
+});
+
+server.on("error", (error: Error) => {
+  console.error("Server encountered an error:", error);
+  process.exit(1);
+});
+
+process.on("unhandledRejection", (reason: unknown, promise: Promise<unknown>) => {
+  console.error("Unhandled Promise Rejection at:", promise, "reason:", reason);
+});
+
+process.on("uncaughtException", (error: Error) => {
+  console.error("Uncaught Exception:", error);
 });
 
