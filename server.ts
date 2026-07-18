@@ -539,7 +539,16 @@ app.use(express.static("dist"));
 
 // Fallback to index.html for SPA routing
 app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "dist", "index.html"));
+  const distPath = path.join(process.cwd(), "dist");
+  const indexPath = path.join(distPath, "index.html");
+  res.sendFile(indexPath, (err) => {
+    if (err) {
+      console.error(`Failed to send index.html from ${indexPath}:`, err);
+      if (!res.headersSent) {
+        res.status(500).json({ error: "Failed to load frontend index.html" });
+      }
+    }
+  });
 });
 
 const server = app.listen(PORT, "0.0.0.0", () => {
