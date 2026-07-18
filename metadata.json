@@ -1,0 +1,6 @@
+{
+  "name": "TravelGPT",
+  "description": "An elite AI-powered personal travel consultant that crafts highly personalized, structured itineraries, budgets, and safety advisories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
